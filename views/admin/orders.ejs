@@ -1,0 +1,73 @@
+<%-include("../partials/_header") %>
+<div class="container my-5">
+    <h2 class="mb-4"><i class="bi bi-clipboard-data"></i> Tüm Siparişler (Admin)</h2>
+
+    <% if (orders && orders.length > 0) { %>
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Sipariş No</th>
+                        <th>Müşteri</th>
+                        <th>Tarih</th>
+                        <th>Adres</th>
+                        <th>Su Tipi</th>
+                        <th>Miktar</th>
+                        <th>Tutar</th>
+                        <th>Durum</th>
+                        <th>İşlem</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% orders.forEach(order => { %>
+                        <tr>
+                            <td>#<%= order._id.toString().slice(-6) %></td>
+                            <td>
+                                <strong><%= order.user.username %></strong><br>
+                                <small><%= order.user.email %></small><br>
+                                <small><%= order.user.phone %></small>
+                            </td>
+                            <td>
+                                <%= new Date(order.scheduledDate).toLocaleDateString('tr-TR') %><br>
+                                <small class="text-muted"><%= order.scheduledTime %></small>
+                            </td>
+                            <td>
+                                <small><%= order.address.addressLine %><br>
+                                <%= order.address.district %>, <%= order.address.city %></small>
+                            </td>
+                            <td>
+                                <% if (order.waterType === 'normal') { %>Normal<% } %>
+                                <% if (order.waterType === 'mineral') { %>Mineral<% } %>
+                                <% if (order.waterType === 'alkali') { %>Alkali<% } %>
+                            </td>
+                            <td><%= order.quantity %> x <%= order.unit %></td>
+                            <td><strong><%= order.totalPrice %>₺</strong></td>
+                            <td>
+                                <form action="/orders/admin/<%= order._id %>/status" method="POST" class="d-inline">
+                                    <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
+                                        <option value="pending" <%= order.status === 'pending' ? 'selected' : '' %>>Beklemede</option>
+                                        <option value="confirmed" <%= order.status === 'confirmed' ? 'selected' : '' %>>Onaylandı</option>
+                                        <option value="in_progress" <%= order.status === 'in_progress' ? 'selected' : '' %>>Yolda</option>
+                                        <option value="delivered" <%= order.status === 'delivered' ? 'selected' : '' %>>Teslim Edildi</option>
+                                        <option value="cancelled" <%= order.status === 'cancelled' ? 'selected' : '' %>>İptal</option>
+                                    </select>
+                                </form>
+                            </td>
+                            <td>
+                                <a href="/orders/<%= order._id %>" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-eye"></i> Detay
+                                </a>
+                            </td>
+                        </tr>
+                    <% }); %>
+                </tbody>
+            </table>
+        </div>
+    <% } else { %>
+        <div class="alert alert-info text-center">
+            <i class="bi bi-info-circle display-4 d-block mb-3"></i>
+            <h4>Henüz sipariş yok</h4>
+        </div>
+    <% } %>
+</div>
+<%-include("../partials/_footer") %>

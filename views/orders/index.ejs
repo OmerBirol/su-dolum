@@ -1,0 +1,82 @@
+<%-include("../partials/_header") %>
+<div class="container my-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-list-ul"></i> Siparişlerim</h2>
+        <a href="/orders/new" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Yeni Sipariş
+        </a>
+    </div>
+
+    <% if (orders && orders.length > 0) { %>
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Sipariş No</th>
+                        <th>Tarih</th>
+                        <th>Adres</th>
+                        <th>Su Tipi</th>
+                        <th>Miktar</th>
+                        <th>Tutar</th>
+                        <th>Durum</th>
+                        <th>İşlem</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% orders.forEach(order => { %>
+                        <tr>
+                            <td>#<%= order._id.toString().slice(-6) %></td>
+                            <td><%= new Date(order.scheduledDate).toLocaleDateString('tr-TR') %><br>
+                                <small class="text-muted"><%= order.scheduledTime %></small>
+                            </td>
+                            <td>
+                                <small><%= order.address.addressLine %><br>
+                                <%= order.address.district %>, <%= order.address.city %></small>
+                            </td>
+                            <td>
+                                <% if (order.waterType === 'normal') { %>Normal<% } %>
+                                <% if (order.waterType === 'mineral') { %>Mineral<% } %>
+                                <% if (order.waterType === 'alkali') { %>Alkali<% } %>
+                            </td>
+                            <td><%= order.quantity %> x <%= order.unit %></td>
+                            <td><strong><%= order.totalPrice %>₺</strong></td>
+                            <td>
+                                <span class="badge bg-<%= 
+                                    order.status === 'delivered' ? 'success' : 
+                                    order.status === 'pending' ? 'warning' : 
+                                    order.status === 'cancelled' ? 'danger' : 
+                                    'info' %>">
+                                    <% if (order.status === 'pending') { %>Beklemede<% } %>
+                                    <% if (order.status === 'confirmed') { %>Onaylandı<% } %>
+                                    <% if (order.status === 'in_progress') { %>Yolda<% } %>
+                                    <% if (order.status === 'delivered') { %>Teslim Edildi<% } %>
+                                    <% if (order.status === 'cancelled') { %>İptal<% } %>
+                                </span>
+                            </td>
+                            <td>
+                                <a href="/orders/<%= order._id %>" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-eye"></i> Detay
+                                </a>
+                                <% if (order.status === 'pending' || order.status === 'confirmed') { %>
+                                    <form action="/orders/<%= order._id %>/cancel" method="POST" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" 
+                                                onclick="return confirm('Siparişi iptal etmek istediğinize emin misiniz?')">
+                                            <i class="bi bi-x-circle"></i> İptal
+                                        </button>
+                                    </form>
+                                <% } %>
+                            </td>
+                        </tr>
+                    <% }); %>
+                </tbody>
+            </table>
+        </div>
+    <% } else { %>
+        <div class="alert alert-info text-center">
+            <i class="bi bi-info-circle display-4 d-block mb-3"></i>
+            <h4>Henüz siparişiniz yok</h4>
+            <p>İlk siparişinizi vermek için <a href="/orders/new">buraya tıklayın</a></p>
+        </div>
+    <% } %>
+</div>
+<%-include("../partials/_footer") %>

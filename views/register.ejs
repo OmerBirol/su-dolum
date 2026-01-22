@@ -1,0 +1,200 @@
+<%-include("partials/_header") %>
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card">
+                <div class="card-body">
+                    <h3 class="card-title text-center mb-4">
+                        <i class="bi bi-person-plus"></i> Kayıt Ol
+                    </h3>
+                    <% if (typeof error !== 'undefined' && error) { %>
+                        <div class="alert alert-danger" role="alert">
+                            <%= error %>
+                        </div>
+                    <% } %>
+                    <form action="/users/register" method="POST" id="registerForm">
+                        <!-- Abone Numarası -->
+                        <div class="mb-3">
+                            <label for="subscriberNumber" class="form-label">
+                                <i class="bi bi-credit-card"></i> Abone Numarası <span class="text-danger">*</span>
+                            </label>
+                            <div class="input-group">
+                                <input type="text" 
+                                       class="form-control" 
+                                       id="subscriberNumber" 
+                                       name="subscriberNumber" 
+                                       placeholder="Abone numaranızı giriniz" 
+                                       value="<%= typeof subscriberNumber !== 'undefined' ? subscriberNumber : '' %>"
+                                       required>
+                                <button type="button" class="btn btn-outline-primary" id="verifySubscriberBtn">
+                                    <i class="bi bi-search"></i> Doğrula
+                                </button>
+                            </div>
+                            <small class="form-text text-muted">Belediye abone numaranızı giriniz</small>
+                            <div id="subscriberInfo" class="alert alert-success mt-2" style="display: none;">
+                                <i class="bi bi-check-circle"></i> <strong>Abone Doğrulandı</strong>
+                                <div class="mt-1">
+                                    <small>Ad Soyad: <span id="maskedName">-</span></small><br>
+                                    <small>Adres: <span id="maskedAddress">-</span></small>
+                                </div>
+                            </div>
+                            <div id="subscriberError" class="alert alert-danger mt-2" style="display: none;"></div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="username" class="form-label">Ad Soyad</label>
+                            <input type="text" 
+                                   class="form-control" 
+                                   id="username" 
+                                   name="username" 
+                                   placeholder="Örn: Ömer Birol"
+                                   value="<%= typeof username !== 'undefined' ? username : '' %>"
+                                   required>
+                            <small class="form-text text-muted">
+                                Abone numarası ile ad soyad birebir eşleşmelidir.
+                            </small>
+                        </div>
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Email</label>
+                            <input type="email" 
+                                   class="form-control" 
+                                   id="email" 
+                                   name="email" 
+                                   value="<%= typeof email !== 'undefined' ? email : '' %>"
+                                   required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="phone" class="form-label">Telefon</label>
+                            <input type="tel" 
+                                   class="form-control" 
+                                   id="phone" 
+                                   name="phone" 
+                                   value="<%= typeof phone !== 'undefined' ? phone : '' %>"
+                                   required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="password" class="form-label">Şifre</label>
+                            <input type="password" class="form-control" id="password" name="password" required minlength="4">
+                            <small class="form-text text-muted">En az 4 karakter</small>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100 mb-3" id="submitBtn" disabled>
+                            <i class="bi bi-person-plus"></i> Kayıt Ol
+                        </button>
+                    </form>
+                    <div class="text-center">
+                        <p class="mb-0">Zaten hesabınız var mı? <a href="/login">Giriş Yap</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let verifiedSubscriber = null;
+
+    // Abone numarası doğrulama
+    document.getElementById('verifySubscriberBtn').addEventListener('click', async function() {
+        const subscriberNumber = document.getElementById('subscriberNumber').value.trim();
+        const verifyBtn = this;
+        const subscriberInfo = document.getElementById('subscriberInfo');
+        const subscriberError = document.getElementById('subscriberError');
+
+        if (!subscriberNumber) {
+            subscriberError.textContent = 'Lütfen abone numarası giriniz';
+            subscriberError.style.display = 'block';
+            subscriberInfo.style.display = 'none';
+            verifiedSubscriber = null;
+            checkFormValidity();
+            return;
+        }
+
+        verifyBtn.disabled = true;
+        verifyBtn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Kontrol ediliyor...';
+
+        try {
+            const response = await fetch('/subscriber/verify', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ subscriberNumber }),
+            });
+
+            if (!response.ok) {
+                // HTTP hatası varsa
+                const errorText = await response.text();
+                let errorData;
+                try {
+                    errorData = JSON.parse(errorText);
+                } catch {
+                    errorData = { error: `Sunucu hatası: ${response.status}` };
+                }
+                throw new Error(errorData.error || `HTTP ${response.status}`);
+            }
+
+            const data = await response.json();
+
+            if (data.succeeded) {
+                verifiedSubscriber = true;
+                if (data.masked) {
+                    document.getElementById('maskedName').textContent = data.masked.fullName || '-';
+                    document.getElementById('maskedAddress').textContent = data.masked.address || '-';
+                }
+                subscriberInfo.style.display = 'block';
+                subscriberError.style.display = 'none';
+                checkFormValidity();
+            } else {
+                verifiedSubscriber = null;
+                subscriberError.textContent = data.error || 'Abone numarası doğrulanamadı';
+                subscriberError.style.display = 'block';
+                subscriberInfo.style.display = 'none';
+                document.getElementById('submitBtn').disabled = true;
+            }
+        } catch (error) {
+            verifiedSubscriber = null;
+            subscriberError.textContent = error.message || 'Bir hata oluştu. Lütfen tekrar deneyin.';
+            subscriberError.style.display = 'block';
+            subscriberInfo.style.display = 'none';
+            document.getElementById('submitBtn').disabled = true;
+            console.error('Abone doğrulama hatası:', error);
+        } finally {
+            verifyBtn.disabled = false;
+            verifyBtn.innerHTML = '<i class="bi bi-search"></i> Doğrula';
+        }
+    });
+
+    // Form geçerliliği kontrolü
+    function checkFormValidity() {
+        const subscriberNumber = document.getElementById('subscriberNumber').value.trim();
+        const username = document.getElementById('username').value.trim();
+        const email = document.getElementById('email').value.trim();
+        const phone = document.getElementById('phone').value.trim();
+        const password = document.getElementById('password').value;
+
+        const isValid = verifiedSubscriber && 
+                        subscriberNumber && 
+                        username && 
+                        email && 
+                        phone && 
+                        password.length >= 4;
+
+        document.getElementById('submitBtn').disabled = !isValid;
+    }
+
+    // Form alanlarını dinle
+    ['subscriberNumber', 'username', 'email', 'phone', 'password'].forEach(id => {
+        document.getElementById(id).addEventListener('input', checkFormValidity);
+    });
+
+    // Form gönderimi
+    document.getElementById('registerForm').addEventListener('submit', function(e) {
+        if (!verifiedSubscriber) {
+            e.preventDefault();
+            alert('Lütfen önce abone numaranızı doğrulayın');
+            return false;
+        }
+    });
+</script>
+
+<%-include("partials/_footer") %>

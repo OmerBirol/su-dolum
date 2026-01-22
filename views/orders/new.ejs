@@ -1,0 +1,142 @@
+<%-include("../partials/_header") %>
+<div class="container my-5">
+    <h2 class="mb-4"><i class="bi bi-cart-plus"></i> Yeni Sipariş</h2>
+    
+    <% if (typeof error !== 'undefined' && error) { %>
+        <div class="alert alert-danger" role="alert">
+            <%= error %>
+        </div>
+    <% } %>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-body">
+                    <form action="/orders" method="POST">
+                        <div class="mb-3">
+                            <label for="addressId" class="form-label">Teslimat Adresi *</label>
+                            <select class="form-select" id="addressId" name="addressId" required>
+                                <option value="">Adres Seçiniz</option>
+                                <% addresses.forEach(address => { %>
+                                    <option value="<%= address._id %>">
+                                        <%= address.title %> - <%= address.addressLine %>, <%= address.district %>, <%= address.city %>
+                                        <% if (address.isDefault) { %> (Varsayılan) <% } %>
+                                    </option>
+                                <% }); %>
+                            </select>
+                            <small class="form-text text-muted">
+                                <a href="/addresses/new">Yeni adres ekle</a>
+                            </small>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label for="waterType" class="form-label">Su Tipi *</label>
+                                <select class="form-select" id="waterType" name="waterType" required>
+                                    <option value="normal">Normal Su (15₺/19lt)</option>
+                                    <option value="mineral">Mineral Su (20₺/19lt)</option>
+                                    <option value="alkali">Alkali Su (25₺/19lt)</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="unit" class="form-label">Birim *</label>
+                                <select class="form-select" id="unit" name="unit" required>
+                                    <option value="19lt">19 Litre</option>
+                                    <option value="5lt">5 Litre</option>
+                                    <option value="1lt">1 Litre</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="quantity" class="form-label">Miktar *</label>
+                                <input type="number" class="form-control" id="quantity" name="quantity" min="1" value="1" required>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="scheduledDate" class="form-label">Teslimat Tarihi *</label>
+                                <input type="date" class="form-control" id="scheduledDate" name="scheduledDate" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="scheduledTime" class="form-label">Teslimat Saati *</label>
+                                <select class="form-select" id="scheduledTime" name="scheduledTime" required>
+                                    <option value="09:00-12:00">09:00 - 12:00</option>
+                                    <option value="12:00-15:00">12:00 - 15:00</option>
+                                    <option value="15:00-18:00">15:00 - 18:00</option>
+                                    <option value="18:00-21:00">18:00 - 21:00</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="notes" class="form-label">Notlar (Opsiyonel)</label>
+                            <textarea class="form-control" id="notes" name="notes" rows="3" maxlength="500"></textarea>
+                        </div>
+
+                        <div class="alert alert-info">
+                            <strong>Toplam Tutar:</strong> <span id="totalPrice">0</span> ₺
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-lg w-100">
+                            <i class="bi bi-check-circle"></i> Siparişi Onayla
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Fiyat Listesi</h5>
+                </div>
+                <div class="card-body">
+                    <h6>Normal Su</h6>
+                    <ul>
+                        <li>19lt: 15₺</li>
+                        <li>5lt: 8₺</li>
+                        <li>1lt: 5₺</li>
+                    </ul>
+                    <h6>Mineral Su</h6>
+                    <ul>
+                        <li>19lt: 20₺</li>
+                        <li>5lt: 12₺</li>
+                        <li>1lt: 8₺</li>
+                    </ul>
+                    <h6>Alkali Su</h6>
+                    <ul>
+                        <li>19lt: 25₺</li>
+                        <li>5lt: 15₺</li>
+                        <li>1lt: 10₺</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const prices = {
+        normal: { "19lt": 15, "5lt": 8, "1lt": 5 },
+        mineral: { "19lt": 20, "5lt": 12, "1lt": 8 },
+        alkali: { "19lt": 25, "5lt": 15, "1lt": 10 }
+    };
+
+    function calculateTotal() {
+        const waterType = document.getElementById('waterType').value;
+        const unit = document.getElementById('unit').value;
+        const quantity = parseInt(document.getElementById('quantity').value) || 0;
+        const total = prices[waterType][unit] * quantity;
+        document.getElementById('totalPrice').textContent = total;
+    }
+
+    document.getElementById('waterType').addEventListener('change', calculateTotal);
+    document.getElementById('unit').addEventListener('change', calculateTotal);
+    document.getElementById('quantity').addEventListener('input', calculateTotal);
+    
+    // Bugünün tarihini minimum olarak ayarla
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('scheduledDate').setAttribute('min', today);
+    
+    calculateTotal();
+</script>
+<%-include("../partials/_footer") %>

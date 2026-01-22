@@ -1,0 +1,62 @@
+<%-include("../partials/_header") %>
+<div class="container my-5">
+    <h2 class="mb-4"><i class="bi bi-clock-history"></i> Su Yükleme Geçmişi</h2>
+
+    <% if (waterLoads.length === 0) { %>
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle"></i> Henüz su yükleme işleminiz bulunmamaktadır.
+            <a href="/water-load/new" class="alert-link">İlk su yüklemenizi yapın</a>
+        </div>
+    <% } else { %>
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-primary">
+                    <tr>
+                        <th>Tarih</th>
+                        <th>Abone No</th>
+                        <th>Miktar</th>
+                        <th>Durum</th>
+                        <th>İşlem No</th>
+                        <th>İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% waterLoads.forEach(load => { %>
+                        <tr>
+                            <td><%= new Date(load.createdAt).toLocaleDateString('tr-TR') %></td>
+                            <td><%= load.subscriberNumber %></td>
+                            <td><strong><%= load.amount %> ₺</strong></td>
+                            <td>
+                                <% if (load.status === 'completed') { %>
+                                    <span class="badge bg-success">Tamamlandı</span>
+                                <% } else if (load.status === 'processing') { %>
+                                    <span class="badge bg-warning">İşleniyor</span>
+                                <% } else if (load.status === 'failed') { %>
+                                    <span class="badge bg-danger">Başarısız</span>
+                                <% } else { %>
+                                    <span class="badge bg-secondary"><%= load.status %></span>
+                                <% } %>
+                            </td>
+                            <td><small class="text-muted"><%= load.transactionId %></small></td>
+                            <td>
+                                <a href="/water-load/<%= load._id %>" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-eye"></i> Detay
+                                </a>
+                            </td>
+                        </tr>
+                    <% }); %>
+                </tbody>
+            </table>
+        </div>
+    <% } %>
+
+    <div class="mt-4">
+        <a href="/water-load/new" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Yeni Su Yükleme
+        </a>
+        <a href="/dashboard" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Panele Dön
+        </a>
+    </div>
+</div>
+<%-include("../partials/_footer") %>

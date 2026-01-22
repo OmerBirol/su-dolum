@@ -1,0 +1,113 @@
+<%-include("../partials/_header") %>
+<div class="container my-5">
+    <h2 class="mb-4"><i class="bi bi-receipt"></i> Su Yükleme Detayı</h2>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">İşlem Bilgileri</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-borderless">
+                        <tr>
+                            <th width="40%">İşlem Numarası:</th>
+                            <td><code><%= waterLoad.transactionId %></code></td>
+                        </tr>
+                        <tr>
+                            <th>Tarih:</th>
+                            <td><%= new Date(waterLoad.createdAt).toLocaleString('tr-TR') %></td>
+                        </tr>
+                        <tr>
+                            <th>Abone Numarası:</th>
+                            <td><strong><%= waterLoad.subscriberNumber %></strong></td>
+                        </tr>
+                        <tr>
+                            <th>Yükleme Miktarı:</th>
+                            <td><h4 class="text-primary mb-0"><%= waterLoad.amount %> ₺</h4></td>
+                        </tr>
+                        <tr>
+                            <th>Durum:</th>
+                            <td>
+                                <% if (waterLoad.status === 'completed') { %>
+                                    <span class="badge bg-success fs-6">Tamamlandı</span>
+                                <% } else if (waterLoad.status === 'processing') { %>
+                                    <span class="badge bg-warning fs-6">İşleniyor</span>
+                                <% } else if (waterLoad.status === 'failed') { %>
+                                    <span class="badge bg-danger fs-6">Başarısız</span>
+                                <% } else { %>
+                                    <span class="badge bg-secondary fs-6"><%= waterLoad.status %></span>
+                                <% } %>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Ödeme Durumu:</th>
+                            <td>
+                                <% if (waterLoad.paymentStatus === 'completed') { %>
+                                    <span class="badge bg-success">Ödendi</span>
+                                <% } else { %>
+                                    <span class="badge bg-warning"><%= waterLoad.paymentStatus %></span>
+                                <% } %>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Kart Bilgisi:</th>
+                            <td>**** **** **** <%= waterLoad.cardLastFour %></td>
+                        </tr>
+                        <% if (waterLoad.subscriber && waterLoad.subscriber.fullName) { %>
+                        <tr>
+                            <th>Abone Adı:</th>
+                            <td><%= waterLoad.subscriber.fullName %></td>
+                        </tr>
+                        <tr>
+                            <th>Abone Adresi:</th>
+                            <td><%= waterLoad.subscriber.address %>, <%= waterLoad.subscriber.district %>, <%= waterLoad.subscriber.city %></td>
+                        </tr>
+                        <% } %>
+                        <% if (waterLoad.notes) { %>
+                        <tr>
+                            <th>Notlar:</th>
+                            <td><%= waterLoad.notes %></td>
+                        </tr>
+                        <% } %>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5>İşlem Özeti</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Yükleme Miktarı:</span>
+                        <strong><%= waterLoad.amount %> ₺</strong>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>İşlem Ücreti:</span>
+                        <strong>0 ₺</strong>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between">
+                        <strong>Toplam:</strong>
+                        <strong class="text-primary"><%= waterLoad.amount %> ₺</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mt-3">
+                <div class="card-body text-center">
+                    <a href="/water-load/new" class="btn btn-primary w-100 mb-2">
+                        <i class="bi bi-plus-circle"></i> Yeni Yükleme
+                    </a>
+                    <a href="/water-load" class="btn btn-outline-secondary w-100">
+                        <i class="bi bi-arrow-left"></i> Geçmişe Dön
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<%-include("../partials/_footer") %>

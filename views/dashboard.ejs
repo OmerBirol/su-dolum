@@ -1,0 +1,138 @@
+<%-include("partials/_header") %>
+<div class="container my-5">
+    <h2 class="mb-4">
+        <i class="bi bi-speedometer2"></i> Hoş Geldiniz, <%= user.username %>
+    </h2>
+
+    <div class="row mb-4">
+        <div class="col-md-4 mb-3">
+            <div class="card text-center border-primary">
+                <div class="card-body">
+                    <i class="bi bi-credit-card display-4 text-primary mb-3"></i>
+                    <h5>Su Yükle</h5>
+                    <p class="text-muted">Abone numaranız ile su yükleyin</p>
+                    <a href="/water-load/new" class="btn btn-primary">Yükleme Yap</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card text-center border-success">
+                <div class="card-body">
+                    <i class="bi bi-clock-history display-4 text-success mb-3"></i>
+                    <h5>Yükleme Geçmişi</h5>
+                    <p class="text-muted">Geçmiş işlemlerinizi görüntüleyin</p>
+                    <a href="/water-load" class="btn btn-success">Görüntüle</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card text-center border-info">
+                <div class="card-body">
+                    <i class="bi bi-cash-coin display-4 text-info mb-3"></i>
+                    <h5>Toplam Yüklenen</h5>
+                    <h3 class="text-primary mb-0"><%= typeof totalLoaded !== 'undefined' ? totalLoaded : 0 %> ₺</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="bi bi-clock-history"></i> Son Su Yüklemelerim</h5>
+                </div>
+                <div class="card-body">
+                    <% if (recentWaterLoads && recentWaterLoads.length > 0) { %>
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Tarih</th>
+                                        <th>Abone No</th>
+                                        <th>Miktar</th>
+                                        <th>Durum</th>
+                                        <th>İşlem</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <% recentWaterLoads.forEach(load => { %>
+                                        <tr>
+                                            <td><%= new Date(load.createdAt).toLocaleDateString('tr-TR') %></td>
+                                            <td><%= load.subscriberNumber %></td>
+                                            <td><strong class="text-primary"><%= load.amount %> ₺</strong></td>
+                                            <td>
+                                                <% if (load.status === 'completed') { %>
+                                                    <span class="badge bg-success">Tamamlandı</span>
+                                                <% } else if (load.status === 'processing') { %>
+                                                    <span class="badge bg-warning">İşleniyor</span>
+                                                <% } else if (load.status === 'failed') { %>
+                                                    <span class="badge bg-danger">Başarısız</span>
+                                                <% } else { %>
+                                                    <span class="badge bg-secondary"><%= load.status %></span>
+                                                <% } %>
+                                            </td>
+                                            <td>
+                                                <a href="/water-load/<%= load._id %>" class="btn btn-sm btn-outline-primary">
+                                                    <i class="bi bi-eye"></i> Detay
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    <% }); %>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="text-center mt-3">
+                            <a href="/water-load" class="btn btn-outline-primary">Tümünü Görüntüle</a>
+                        </div>
+                    <% } else { %>
+                        <div class="text-center py-5">
+                            <i class="bi bi-droplet display-1 text-muted"></i>
+                            <p class="text-muted mt-3">Henüz su yükleme işleminiz yok.</p>
+                            <a href="/water-load/new" class="btn btn-primary">
+                                <i class="bi bi-plus-circle"></i> İlk Su Yüklemenizi Yapın
+                            </a>
+                        </div>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="bi bi-info-circle"></i> Hızlı Bilgi</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled">
+                        <li class="mb-3">
+                            <i class="bi bi-check-circle text-success"></i>
+                            <strong>Minimum Yükleme:</strong> 50₺
+                        </li>
+                        <li class="mb-3">
+                            <i class="bi bi-check-circle text-success"></i>
+                            <strong>İşlem Ücreti:</strong> Ücretsiz
+                        </li>
+                        <li class="mb-3">
+                            <i class="bi bi-check-circle text-success"></i>
+                            <strong>Yükleme Süresi:</strong> Anında
+                        </li>
+                        <li class="mb-3">
+                            <i class="bi bi-check-circle text-success"></i>
+                            <strong>Güvenlik:</strong> SSL Korumalı
+                        </li>
+                    </ul>
+                    <hr>
+                    <h6>Yükleme Miktarları</h6>
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-outline-primary btn-sm" disabled>50₺</button>
+                        <button class="btn btn-outline-primary btn-sm" disabled>100₺</button>
+                        <button class="btn btn-outline-primary btn-sm" disabled>200₺</button>
+                        <button class="btn btn-outline-primary btn-sm" disabled>500₺</button>
+                        <small class="text-muted text-center">veya özel miktar</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<%-include("partials/_footer") %>

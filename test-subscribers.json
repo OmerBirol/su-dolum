@@ -1,0 +1,117 @@
+{
+  "description": "Kütahya Belediyesi Test Abone Numaraları - Sadece test amaçlıdır",
+  "subscribers": [
+    {
+        "subscriberNumber": "128622",
+        "fullName": "Ömer Birol",
+        "address": "Servi mahallesi no:99 kat:4",
+        "district": "Merkez",
+        "city": "Kütahya",
+        "isActive": true,
+        "currentBalance": 150.50  
+    },
+    {
+      "subscriberNumber": "1017564",
+      "fullName": "Furkan Bal",
+      "address": "Oğzular apartman",
+      "district": "Merkez",
+      "city": "Kütahya",
+      "isActive": true,
+      "currentBalance": 125
+    },
+    {
+      "subscriberNumber": "9876543210",
+      "fullName": "Ayşe Demir",
+      "address": "Cumhuriyet Caddesi No:42",
+      "district": "Tavşanlı",
+      "city": "Kütahya",
+      "currentBalance": 75.25
+    },
+    {
+      "subscriberNumber": "5555555555",
+      "fullName": "Mehmet Kaya",
+      "address": "İnönü Mahallesi Su Sokak No:8",
+      "district": "Emet",
+      "city": "Kütahya",
+      "currentBalance": 0
+    },
+    {
+      "subscriberNumber": "1111111111",
+      "fullName": "Fatma Şahin",
+      "address": "Zafer Mahallesi Çiçek Sokak No:25",
+      "district": "Simav",
+      "city": "Kütahya",
+      "currentBalance": 300.00
+    },
+    {
+      "subscriberNumber": "9999999999",
+      "fullName": "Ali Öztürk",
+      "address": "Yeni Mahalle Barış Caddesi No:7",
+      "district": "Gediz",
+      "city": "Kütahya",
+      "currentBalance": 50.00
+    },
+    {
+      "subscriberNumber": "2222222222",
+      "fullName": "Zeynep Arslan",
+      "address": "Kocatepe Mahallesi İstiklal Caddesi No:33",
+      "district": "Merkez",
+      "city": "Kütahya",
+      "currentBalance": 125.75
+    },
+    {
+      "subscriberNumber": "3333333333",
+      "fullName": "Mustafa Çelik",
+      "address": "Fevzi Çakmak Mahallesi Gazi Sokak No:12",
+      "district": "Tavşanlı",
+      "city": "Kütahya",
+      "currentBalance": 200.00
+    },
+    {
+      "subscriberNumber": "4444444444",
+      "fullName": "Elif Yıldız",
+      "address": "Şehitler Mahallesi Vatan Caddesi No:55",
+      "district": "Emet",
+      "city": "Kütahya",
+      "currentBalance": 80.50
+    },
+    {
+      "subscriberNumber": "6666666666",
+      "fullName": "Can Aydın",
+      "address": "Cumhuriyet Mahallesi Atatürk Bulvarı No:88",
+      "district": "Simav",
+      "city": "Kütahya",
+      "currentBalance": 0
+    },
+    {
+      "subscriberNumber": "7777777777",
+      "fullName": "Seda Kılıç",
+      "address": "Yıldırım Mahallesi Fatih Sokak No:21",
+      "district": "Gediz",
+      "city": "Kütahya",
+      "currentBalance": 250.00
+    }
+  ],
+  "quickReference": {
+    "aboneNumbers": [
+      "128622",
+      "1017564",
+      "9876543210",
+      "5555555555",
+      "1111111111",
+      "9999999999",
+      "2222222222",
+      "3333333333",
+      "4444444444",
+      "6666666666",
+      "7777777777"
+    ],
+    "testCard": {
+      "number": "4532 1234 5678 9010",
+      "holder": "Test Kullanıcı",
+      "expiry": "12/25",
+      "cvv": "123",
+      "note": "Herhangi bir kart bilgisi ile test edebilirsiniz, ödeme simüle edilir"
+    }
+  }
+}

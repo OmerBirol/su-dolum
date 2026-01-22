@@ -1,0 +1,39 @@
+<%-include("partials/_header") %>
+<div class="container my-5">
+    <h1 class="mb-4">İletişim</h1>
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Bize Ulaşın</h5>
+                    <p><i class="bi bi-telephone"></i> <strong>Telefon:</strong> 0850 XXX XX XX</p>
+                    <p><i class="bi bi-envelope"></i> <strong>Email:</strong> info@sudolumservisi.com</p>
+                    <p><i class="bi bi-geo-alt"></i> <strong>Adres:</strong> İstanbul, Türkiye</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Mesaj Gönderin</h5>
+                    <form>
+                        <div class="mb-3">
+                            <label for="name" class="form-label">Adınız</label>
+                            <input type="text" class="form-control" id="name" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Email</label>
+                            <input type="email" class="form-control" id="email" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="message" class="form-label">Mesajınız</label>
+                            <textarea class="form-control" id="message" rows="5" required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Gönder</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<%-include("partials/_footer") %>

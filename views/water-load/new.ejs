@@ -1,0 +1,392 @@
+<%-include("../partials/_header") %>
+<div class="container my-5">
+    <h2 class="mb-4"><i class="bi bi-credit-card"></i> Su Yükleme</h2>
+    
+    <% if (typeof error !== 'undefined' && error) { %>
+        <div class="alert alert-danger" role="alert">
+            <i class="bi bi-exclamation-triangle"></i> <%= error %>
+        </div>
+    <% } %>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="bi bi-droplet-fill"></i> Abone Bilgileri ve Ödeme</h5>
+                </div>
+                <div class="card-body">
+                    <form id="waterLoadForm" action="/water-load" method="POST">
+                        <!-- Abone Numarası -->
+                        <div class="mb-4">
+                            <label for="subscriberNumber" class="form-label fw-bold">Abone Numarası *</label>
+                            <% if (typeof subscriber !== 'undefined' && subscriber) { %>
+                                <!-- Kullanıcının kayıtlı abone numarası varsa otomatik göster -->
+                                <div class="alert alert-info">
+                                    <i class="bi bi-info-circle"></i> <strong>Kayıtlı Abone Numaranız:</strong> 
+                                    <span id="displaySubscriberNumber"><%= subscriber.subscriberNumber %></span>
+                                </div>
+                                <input type="hidden" 
+                                       id="subscriberNumber" 
+                                       name="subscriberNumber" 
+                                       value="<%= subscriber.subscriberNumber %>">
+                                <div id="subscriberInfo" class="mt-3">
+                                    <div class="alert alert-success">
+                                        <h6><i class="bi bi-check-circle"></i> Abone Doğrulandı</h6>
+                                        <p class="mb-1"><strong>Abone No:</strong> <%= subscriber.subscriberNumber %></p>
+                                        <p class="mb-0"><strong>Adres:</strong> <%= subscriber.address %>, <%= subscriber.district %>, <%= subscriber.city %></p>
+                                    </div>
+                                </div>
+                            <% } else { %>
+                                <!-- Abone numarası yoksa manuel giriş -->
+                                <div class="input-group">
+                                    <input type="text" 
+                                           class="form-control form-control-lg" 
+                                           id="subscriberNumber" 
+                                           name="subscriberNumber" 
+                                           placeholder="Örn: 1234567890" 
+                                           value="<%= typeof subscriberNumber !== 'undefined' ? subscriberNumber : '' %>"
+                                           required>
+                                    <button type="button" class="btn btn-primary" id="verifyBtn">
+                                        <i class="bi bi-search"></i> Doğrula
+                                    </button>
+                                </div>
+                                <small class="form-text text-muted">Belediye abone numaranızı giriniz</small>
+                                <div id="subscriberInfo" class="mt-3" style="display: none;">
+                                    <div class="alert alert-success">
+                                        <h6><i class="bi bi-check-circle"></i> Abone Doğrulandı</h6>
+                                        <p class="mb-0"><strong>Ad Soyad:</strong> <span id="maskedName">-</span></p>
+                                        <p class="mb-0"><strong>Adres:</strong> <span id="maskedAddress">-</span></p>
+                                    </div>
+                                </div>
+                                <div id="subscriberError" class="alert alert-danger mt-3" style="display: none;"></div>
+                            <% } %>
+                        </div>
+
+                        <!-- Yükleme Miktarı -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Yükleme Miktarı *</label>
+                            <div class="row g-2">
+                                <div class="col-6 col-md-3">
+                                    <input type="radio" class="btn-check" name="amount" id="amount50" value="50" required>
+                                    <label class="btn btn-outline-primary w-100" for="amount50">50₺</label>
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <input type="radio" class="btn-check" name="amount" id="amount100" value="100">
+                                    <label class="btn btn-outline-primary w-100" for="amount100">100₺</label>
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <input type="radio" class="btn-check" name="amount" id="amount200" value="200">
+                                    <label class="btn btn-outline-primary w-100" for="amount200">200₺</label>
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <input type="radio" class="btn-check" name="amount" id="amount500" value="500">
+                                    <label class="btn btn-outline-primary w-100" for="amount500">500₺</label>
+                                </div>
+                            </div>
+                            <div class="mt-2">
+                                <button type="button" class="btn btn-outline-secondary btn-sm w-100" id="customAmountBtn">
+                                    <i class="bi bi-pencil"></i> Özel Miktar Gir
+                                </button>
+                                <input type="number" 
+                                       class="form-control mt-2" 
+                                       id="customAmount" 
+                                       name="customAmount" 
+                                       placeholder="Özel miktar (Min: 50₺)" 
+                                       min="50" 
+                                       step="10"
+                                       style="display: none;">
+                            </div>
+                            <small class="form-text text-muted">Yüklemek istediğiniz miktarı seçiniz (Minimum 50₺)</small>
+                        </div>
+
+                        <!-- Kredi Kartı Bilgileri -->
+                        <div class="mb-4">
+                            <h5 class="mb-3"><i class="bi bi-credit-card-2-front"></i> Ödeme Bilgileri</h5>
+                            
+                            <div class="mb-3">
+                                <label for="cardNumber" class="form-label">Kart Numarası *</label>
+                                <input type="text" 
+                                       class="form-control" 
+                                       id="cardNumber" 
+                                       name="cardNumber" 
+                                       placeholder="1234 5678 9012 3456" 
+                                       maxlength="19"
+                                       required>
+                                <small class="form-text text-muted">16 haneli kart numaranızı giriniz</small>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="cardHolder" class="form-label">Kart Sahibi Adı *</label>
+                                    <input type="text" 
+                                           class="form-control" 
+                                           id="cardHolder" 
+                                           name="cardHolder" 
+                                           placeholder="AD SOYAD" 
+                                           required>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <label for="expiryDate" class="form-label">Son Kullanma *</label>
+                                    <input type="text" 
+                                           class="form-control" 
+                                           id="expiryDate" 
+                                           name="expiryDate" 
+                                           placeholder="MM/YY" 
+                                           maxlength="5"
+                                           required>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <label for="cvv" class="form-label">CVV *</label>
+                                    <input type="text" 
+                                           class="form-control" 
+                                           id="cvv" 
+                                           name="cvv" 
+                                           placeholder="123" 
+                                           maxlength="3"
+                                           required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Notlar -->
+                        <div class="mb-4">
+                            <label for="notes" class="form-label">Notlar (Opsiyonel)</label>
+                            <textarea class="form-control" id="notes" name="notes" rows="2" maxlength="500" placeholder="Eklemek istediğiniz notlar..."></textarea>
+                        </div>
+
+                        <div class="alert alert-info">
+                            <h6><i class="bi bi-info-circle"></i> Özet</h6>
+                            <p class="mb-1"><strong>Yükleme Miktarı:</strong> <span id="summaryAmount">0</span> ₺</p>
+                            <p class="mb-0"><strong>İşlem Ücreti:</strong> 0 ₺ (Ücretsiz)</p>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-lg w-100" id="submitBtn" disabled>
+                            <i class="bi bi-check-circle"></i> Su Yüklemesini Tamamla
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="bi bi-info-circle"></i> Bilgilendirme</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><i class="bi bi-check-circle text-success"></i> Minimum yükleme: 50₺</li>
+                        <li class="mb-2"><i class="bi bi-check-circle text-success"></i> İşlem ücreti yok</li>
+                        <li class="mb-2"><i class="bi bi-check-circle text-success"></i> Anında yükleme</li>
+                        <li class="mb-2"><i class="bi bi-check-circle text-success"></i> Güvenli ödeme</li>
+                        <li class="mb-2"><i class="bi bi-check-circle text-success"></i> 7/24 hizmet</li>
+                    </ul>
+                    <hr>
+                    <h6>Yükleme Miktarları</h6>
+                    <ul class="list-unstyled">
+                        <li>• 50₺ - 100₺ - 200₺ - 500₺</li>
+                        <li>• Özel miktar (Min: 50₺)</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let verifiedSubscriber = null;
+
+    // Kart numarası formatla
+    document.getElementById('cardNumber').addEventListener('input', function(e) {
+        let value = e.target.value.replace(/\s/g, '');
+        let formattedValue = value.match(/.{1,4}/g)?.join(' ') || value;
+        e.target.value = formattedValue;
+    });
+
+    // Son kullanma tarihi formatla
+    document.getElementById('expiryDate').addEventListener('input', function(e) {
+        let value = e.target.value.replace(/\D/g, '');
+        if (value.length >= 2) {
+            value = value.substring(0, 2) + '/' + value.substring(2, 4);
+        }
+        e.target.value = value;
+    });
+
+    // CVV sadece sayı
+    document.getElementById('cvv').addEventListener('input', function(e) {
+        e.target.value = e.target.value.replace(/\D/g, '');
+    });
+
+    // Abone numarası doğrulama (sadece manuel giriş varsa)
+    const verifyBtn = document.getElementById('verifyBtn');
+    if (verifyBtn) {
+        verifyBtn.addEventListener('click', async function() {
+        const subscriberNumber = document.getElementById('subscriberNumber').value.trim();
+        const verifyBtn = this;
+        const subscriberInfo = document.getElementById('subscriberInfo');
+        const subscriberError = document.getElementById('subscriberError');
+
+        if (!subscriberNumber) {
+            subscriberError.textContent = 'Lütfen abone numarası giriniz';
+            subscriberError.style.display = 'block';
+            subscriberInfo.style.display = 'none';
+            return;
+        }
+
+        verifyBtn.disabled = true;
+        verifyBtn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Kontrol ediliyor...';
+
+        try {
+            const response = await fetch('/subscriber/verify', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ subscriberNumber }),
+            });
+
+            if (!response.ok) {
+                // HTTP hatası varsa
+                const errorText = await response.text();
+                let errorData;
+                try {
+                    errorData = JSON.parse(errorText);
+                } catch {
+                    errorData = { error: `Sunucu hatası: ${response.status}` };
+                }
+                throw new Error(errorData.error || `HTTP ${response.status}`);
+            }
+
+            const data = await response.json();
+
+            if (data.succeeded) {
+                verifiedSubscriber = true;
+                if (data.masked) {
+                    document.getElementById('maskedName').textContent = data.masked.fullName || '-';
+                    document.getElementById('maskedAddress').textContent = data.masked.address || '-';
+                }
+                subscriberInfo.style.display = 'block';
+                subscriberError.style.display = 'none';
+                checkFormValidity();
+            } else {
+                verifiedSubscriber = null;
+                subscriberError.textContent = data.error || 'Abone numarası doğrulanamadı';
+                subscriberError.style.display = 'block';
+                subscriberInfo.style.display = 'none';
+                document.getElementById('submitBtn').disabled = true;
+            }
+        } catch (error) {
+            subscriberError.textContent = error.message || 'Bir hata oluştu. Lütfen tekrar deneyin.';
+            subscriberError.style.display = 'block';
+            subscriberInfo.style.display = 'none';
+            console.error('Abone doğrulama hatası:', error);
+        } finally {
+            verifyBtn.disabled = false;
+            verifyBtn.innerHTML = '<i class="bi bi-search"></i> Doğrula';
+        }
+    });
+    }
+
+    // Kayıtlı abone varsa otomatik doğrulanmış say
+    <% if (typeof subscriber !== 'undefined' && subscriber) { %>
+        verifiedSubscriber = true;
+        checkFormValidity();
+    <% } %>
+
+    // Özel miktar butonu
+    document.getElementById('customAmountBtn').addEventListener('click', function() {
+        const customInput = document.getElementById('customAmount');
+        customInput.style.display = customInput.style.display === 'none' ? 'block' : 'none';
+        if (customInput.style.display === 'block') {
+            customInput.focus();
+            document.querySelectorAll('input[name="amount"][type="radio"]').forEach(radio => {
+                radio.checked = false;
+            });
+        }
+    });
+
+    // Miktar seçimi
+    document.querySelectorAll('input[name="amount"]').forEach(radio => {
+        radio.addEventListener('change', function() {
+            if (this.id.startsWith('amount')) {
+                document.getElementById('customAmount').style.display = 'none';
+                document.getElementById('customAmount').value = '';
+                updateSummary();
+            }
+        });
+    });
+
+    // Özel miktar
+    document.getElementById('customAmount').addEventListener('focus', function() {
+        document.querySelectorAll('input[name="amount"][type="radio"]').forEach(radio => {
+            radio.checked = false;
+        });
+    });
+
+    document.getElementById('customAmount').addEventListener('input', function() {
+        if (this.value) {
+            updateSummary();
+        }
+    });
+
+    // Form gönderimi
+    document.getElementById('waterLoadForm').addEventListener('submit', function(e) {
+        <% if (typeof subscriber === 'undefined' || !subscriber) { %>
+            // Sadece manuel giriş varsa kontrol et
+            if (!verifiedSubscriber) {
+                e.preventDefault();
+                alert('Lütfen önce abone numaranızı doğrulayın');
+                return false;
+            }
+        <% } %>
+    });
+
+    // Özet güncelle
+    function updateSummary() {
+        const selectedAmount = document.querySelector('input[name="amount"]:checked');
+        const customAmountInput = document.getElementById('customAmount');
+        const customAmount = customAmountInput.style.display !== 'none' ? customAmountInput.value : '';
+        const amount = customAmount || (selectedAmount ? selectedAmount.value : 0);
+        document.getElementById('summaryAmount').textContent = amount;
+        checkFormValidity();
+    }
+
+    // Form geçerliliği kontrolü
+    function checkFormValidity() {
+        const subscriberNumberInput = document.getElementById('subscriberNumber');
+        const subscriberNumber = subscriberNumberInput ? (subscriberNumberInput.type === 'hidden' ? subscriberNumberInput.value : subscriberNumberInput.value.trim()) : '';
+        const selectedAmount = document.querySelector('input[name="amount"]:checked');
+        const customAmountInput = document.getElementById('customAmount');
+        const customAmount = customAmountInput && customAmountInput.style.display !== 'none' ? customAmountInput.value : '';
+        const amount = customAmount || (selectedAmount ? selectedAmount.value : '');
+        const cardNumber = document.getElementById('cardNumber').value.replace(/\s/g, '');
+        const cardHolder = document.getElementById('cardHolder').value.trim();
+        const expiryDate = document.getElementById('expiryDate').value;
+        const cvv = document.getElementById('cvv').value;
+
+        const isValid = verifiedSubscriber && 
+                        subscriberNumber && 
+                        amount && 
+                        parseFloat(amount) >= 50 &&
+                        cardNumber.length >= 13 &&
+                        cardHolder.length >= 3 &&
+                        expiryDate.length === 5 &&
+                        cvv.length === 3;
+
+        document.getElementById('submitBtn').disabled = !isValid;
+    }
+
+    // Form alanlarını dinle
+    ['subscriberNumber', 'cardNumber', 'cardHolder', 'expiryDate', 'cvv'].forEach(id => {
+        document.getElementById(id).addEventListener('input', checkFormValidity);
+    });
+
+    // Miktar değişikliklerini dinle
+    document.querySelectorAll('input[name="amount"]').forEach(input => {
+        input.addEventListener('change', function() {
+            updateSummary();
+            checkFormValidity();
+        });
+    });
+</script>
+<%-include("../partials/_footer") %>
