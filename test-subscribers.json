@@ -20,6 +20,15 @@
       "currentBalance": 125
     },
     {
+      "subscriberNumber": "123456",
+      "fullName": "Hatice Sena Oral",
+      "address": "Laos apartman",
+      "district": "Merkez",
+      "city": "Kütahya",
+      "isActive": true,
+      "currentBalance": 31
+    },
+    {
       "subscriberNumber": "9876543210",
       "fullName": "Ayşe Demir",
       "address": "Cumhuriyet Caddesi No:42",
@@ -96,6 +105,7 @@
     "aboneNumbers": [
       "128622",
       "1017564",
+      "123456",
       "9876543210",
       "5555555555",
       "1111111111",

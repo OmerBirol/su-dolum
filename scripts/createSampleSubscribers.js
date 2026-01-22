@@ -13,7 +13,7 @@ const createSampleSubscribers = async () => {
 
     console.log("Veritabanına bağlandı");
 
-    // Örnek aboneler (11 adet)
+    // Örnek aboneler (12 adet)
     const sampleSubscribers = [
       {
         subscriberNumber: "128622",
@@ -32,6 +32,15 @@ const createSampleSubscribers = async () => {
         city: "Kütahya",
         isActive: true,
         currentBalance: 125,
+      },
+      {
+        subscriberNumber: "123456",
+        fullName: "Hatice Sena Oral",
+        address: "Laos apartman",
+        district: "Merkez",
+        city: "Kütahya",
+        isActive: true,
+        currentBalance: 31,
       },
       {
         subscriberNumber: "9876543210",

@@ -1,5 +1,6 @@
 import WaterLoad from "../models/waterLoadModel.js";
 import Subscriber from "../models/subscriberModel.js";
+import User from "../models/userModel.js";
 import crypto from "crypto";
 
 // Kredi kartı numarasını maskele (sadece son 4 haneyi göster)
@@ -90,8 +91,48 @@ export const createWaterLoad = async (req, res) => {
       });
     }
 
-    // Kullanıcının abone numarası ile eşleşiyor mu kontrol et
-    if (String(subscriber._id) !== String(res.locals.user.subscriber)) {
+    const normalizeSubscriberNumber = (value) => String(value || "").trim();
+
+    // Kullanıcının abone numarası ile eşleşiyor mu kontrol et (DB'den güncel oku)
+    const currentUser = await User.findById(res.locals.user._id);
+    const currentSubscriberNumber = normalizeSubscriberNumber(
+      currentUser?.subscriberNumber
+    );
+    const finalNormalized = normalizeSubscriberNumber(finalSubscriberNumber);
+
+    if (!currentSubscriberNumber) {
+      await User.updateOne(
+        { _id: res.locals.user._id },
+        { $set: { subscriberNumber: finalNormalized } }
+      );
+      res.locals.user.subscriberNumber = finalNormalized;
+    } else if (currentSubscriberNumber !== finalNormalized) {
+      return res.status(400).render("water-load/new", {
+        error: "Bu abone numarası sizin hesabınıza bağlı değil",
+        user: res.locals.user,
+        subscriberNumber: finalNormalized,
+        amount,
+      });
+    }
+
+    const linkedSubscriberId =
+      res.locals.user.subscriber && res.locals.user.subscriber._id
+        ? res.locals.user.subscriber._id
+        : res.locals.user.subscriber;
+
+    if (!linkedSubscriberId || String(subscriber._id) !== String(linkedSubscriberId)) {
+      await User.updateOne(
+        { _id: res.locals.user._id },
+        { $set: { subscriber: subscriber._id } }
+      );
+      res.locals.user.subscriber = subscriber._id;
+    }
+
+    const finalLinkedId =
+      res.locals.user.subscriber && res.locals.user.subscriber._id
+        ? res.locals.user.subscriber._id
+        : res.locals.user.subscriber;
+    if (String(subscriber._id) !== String(finalLinkedId)) {
       return res.status(400).render("water-load/new", {
         error: "Bu abone numarası sizin hesabınıza bağlı değil",
         user: res.locals.user,
